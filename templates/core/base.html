@@ -1,0 +1,284 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}Retail Billing System{% endblock %}</title>
+  <meta name="description" content="Retail Billing System — shop, manage and invoice">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    * { font-family: 'Inter', sans-serif; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background: #0b0d14;
+      background-image:
+        radial-gradient(ellipse at 15% 60%, rgba(99,102,241,0.14) 0%, transparent 55%),
+        radial-gradient(ellipse at 85% 15%, rgba(139,92,246,0.12) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 90%, rgba(16,185,129,0.06) 0%, transparent 45%);
+      color: #e2e8f0;
+    }
+
+    /* ── Navbar ──────────────────────────────── */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(11,13,20,0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      padding: 0 24px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      text-decoration: none;
+    }
+    .brand-icon {
+      width: 34px; height: 34px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+    }
+    .brand-name { font-size: 1.05rem; font-weight: 700; color: #fff; }
+    .nav-right { display: flex; align-items: center; gap: 10px; }
+    .nav-badge {
+      font-size: 0.78rem; font-weight: 600;
+      padding: 3px 10px; border-radius: 20px; letter-spacing: 0.3px;
+    }
+    .badge-admin { background: rgba(245,158,11,0.2); color: #fbbf24; }
+    .badge-user  { background: rgba(99,102,241,0.2); color: #a5b4fc; }
+    .nav-username { font-size: 0.85rem; color: #9ca3af; }
+    .nav-btn {
+      padding: 6px 16px; border-radius: 8px;
+      font-size: 0.82rem; font-weight: 500;
+      cursor: pointer; text-decoration: none;
+      display: inline-block; transition: all 0.2s;
+    }
+    .nav-btn-cart {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: #fff;
+    }
+    .nav-btn-cart:hover { opacity: 0.85; color: #fff; }
+    .nav-btn-logout {
+      background: rgba(239,68,68,0.15);
+      border: 1px solid rgba(239,68,68,0.25);
+      color: #fca5a5;
+    }
+    .nav-btn-logout:hover { background: rgba(239,68,68,0.25); color: #fca5a5; }
+
+    /* ── Page wrapper ── */
+    .page-wrap { padding: 32px 24px 60px; }
+
+    /* ── Glassmorphic Card ── */
+    .glass-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 18px;
+      backdrop-filter: blur(12px);
+      padding: 28px 30px;
+    }
+
+    /* ── Product Card ── */
+    .product-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 16px;
+      padding: 22px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
+    }
+    .product-card:hover {
+      border-color: rgba(99,102,241,0.45);
+      box-shadow: 0 8px 32px rgba(99,102,241,0.12);
+      transform: translateY(-3px);
+    }
+    .product-name  { font-size: 1rem; font-weight: 700; color: #fff; margin-bottom: 5px; }
+    .product-desc  { font-size: 0.82rem; color: #9ca3af; margin-bottom: 14px; line-height: 1.5; }
+    .product-price { font-size: 1.15rem; font-weight: 800; color: #6ee7b7; margin-bottom: 14px; }
+
+    /* ── Buttons ── */
+    .btn-primary-custom {
+      width: 100%;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      border: none; color: #fff;
+      border-radius: 10px; padding: 10px 20px;
+      font-weight: 600; font-size: 0.88rem;
+      cursor: pointer; transition: opacity 0.2s;
+    }
+    .btn-primary-custom:hover { opacity: 0.85; }
+
+    .btn-success-custom {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border: none; color: #fff;
+      border-radius: 10px; padding: 10px 20px;
+      font-weight: 600; font-size: 0.88rem;
+      cursor: pointer; transition: opacity 0.2s;
+    }
+    .btn-success-custom:hover { opacity: 0.85; }
+
+    .btn-warning-custom {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      border: none; color: #fff;
+      border-radius: 9px; padding: 8px 15px;
+      font-weight: 600; font-size: 0.82rem;
+      cursor: pointer; transition: opacity 0.2s;
+    }
+    .btn-warning-custom:hover { opacity: 0.85; }
+
+    .btn-danger-custom {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      border: none; color: #fff;
+      border-radius: 9px; padding: 8px 15px;
+      font-weight: 600; font-size: 0.82rem;
+      cursor: pointer; transition: opacity 0.2s;
+    }
+    .btn-danger-custom:hover { opacity: 0.85; }
+
+    .btn-secondary-custom {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: #cbd5e1;
+      border-radius: 10px; padding: 10px 20px;
+      font-weight: 500; font-size: 0.88rem;
+      cursor: pointer; transition: all 0.2s;
+      text-decoration: none; display: inline-block;
+    }
+    .btn-secondary-custom:hover { background: rgba(255,255,255,0.12); color: #fff; }
+
+    /* ── Form inputs ── */
+    .form-control-dark {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.11);
+      border-radius: 10px;
+      color: #fff;
+      padding: 10px 14px;
+      width: 100%;
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.2s;
+      display: block;
+    }
+    .form-control-dark:focus { border-color: #6366f1; }
+    .form-control-dark::placeholder { color: #4b5563; }
+    textarea.form-control-dark { resize: vertical; min-height: 80px; }
+    label {
+      color: #9ca3af; font-size: 0.8rem;
+      font-weight: 500; letter-spacing: 0.3px;
+      margin-bottom: 6px; display: block;
+    }
+
+    /* ── Auth box ── */
+    .auth-box { width: 100%; max-width: 440px; margin: auto; }
+
+    /* ── Flash messages ── */
+    .flash-msg {
+      padding: 11px 16px; border-radius: 10px;
+      font-size: 0.85rem; font-weight: 500;
+      margin-bottom: 14px;
+    }
+    .flash-error   { background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.25); color: #fca5a5; }
+    .flash-success { background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.25); color: #6ee7b7; }
+
+    /* ── Section headings ── */
+    .section-title { font-size: 1.5rem; font-weight: 800; color: #fff; margin-bottom: 5px; }
+    .section-sub   { font-size: 0.88rem; color: #9ca3af; margin-bottom: 26px; }
+
+    /* ── Invoice ── */
+    .invoice-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 13px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .invoice-row:last-child { border-bottom: none; }
+    .invoice-total  { font-size: 1.3rem; font-weight: 800; color: #6ee7b7; }
+
+    /* ── Cart item ── */
+    .cart-item {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 13px;
+      padding: 15px 20px;
+      margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px;
+    }
+
+    /* ── Table ── */
+    .dark-table { width: 100%; border-collapse: collapse; }
+    .dark-table th {
+      background: rgba(99,102,241,0.14);
+      color: #a5b4fc;
+      padding: 12px 18px;
+      font-size: 0.75rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.6px;
+      text-align: left;
+    }
+    .dark-table td {
+      padding: 14px 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      font-size: 0.88rem; color: #d1d5db;
+      vertical-align: middle;
+    }
+    .dark-table tr:last-child td { border-bottom: none; }
+    .dark-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+    /* ── Print ── */
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+      .glass-card { background: #fff !important; border: 1px solid #ccc; backdrop-filter: none; }
+      .invoice-total { color: #000 !important; }
+    }
+  </style>
+</head>
+<body>
+
+{% if request.user.is_authenticated %}
+<nav class="top-nav no-print">
+  <a href="{% url 'index' %}" class="brand">
+    <div class="brand-icon">🛍</div>
+    <span class="brand-name">RetailBill</span>
+  </a>
+  <div class="nav-right">
+    {% if request.user.is_staff or request.user.is_superuser %}
+      <span class="nav-badge badge-admin">⚙️ Admin</span>
+    {% else %}
+      <span class="nav-badge badge-user">🛒 User</span>
+      <a href="{% url 'cart' %}" class="nav-btn nav-btn-cart">🛒 Cart</a>
+    {% endif %}
+    <span class="nav-username">{{ request.user.username }}</span>
+    <a href="{% url 'logout' %}" class="nav-btn nav-btn-logout">Logout</a>
+  </div>
+</nav>
+{% endif %}
+
+<div class="page-wrap">
+  <!-- Flash messages -->
+  {% if messages %}
+    <div style="max-width:900px;margin:0 auto 18px auto;" class="no-print">
+      {% for message in messages %}
+        <div class="flash-msg {% if message.tags == 'error' %}flash-error{% else %}flash-success{% endif %}">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% block content %}{% endblock %}
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+{% extends 'core/base.html' %}
+{% block content %}
+
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:8px;">
+  <div>
+    <div class="section-title">Admin Dashboard</div>
+    <p class="section-sub">Manage products and view recent orders</p>
+  </div>
+  <a href="{% url 'add_product' %}" class="btn-success-custom"
+     style="text-decoration:none;display:inline-block;padding:10px 24px;">+ Add Product</a>
+</div>
+
+<!-- Products Table -->
+<div class="glass-card mb-5" style="padding:0;overflow:hidden;">
+  <div style="padding:18px 22px;border-bottom:1px solid rgba(255,255,255,0.08);">
+    <span style="color:#fff;font-weight:600;font-size:1rem;">📦 Products</span>
+  </div>
+  {% if products %}
+  <table class="dark-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Name</th>
+        <th>Description</th>
+        <th>Price</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in products %}
+      <tr>
+        <td style="color:#6b7280;">{{ forloop.counter }}</td>
+        <td style="color:#fff;font-weight:600;">{{ p.name }}</td>
+        <td style="color:#9ca3af;">{{ p.description }}</td>
+        <td style="color:#6ee7b7;font-weight:700;">₹{{ p.price }}</td>
+        <td>
+          <div style="display:flex;gap:8px;">
+            <a href="{% url 'edit_product' p.id %}" class="btn-warning-custom"
+               style="text-decoration:none;">✏️ Edit</a>
+            <form action="{% url 'delete_product' p.id %}" method="POST" style="display:inline;"
+                  onsubmit="return confirm('Delete {{ p.name }}? This cannot be undone.');">
+              {% csrf_token %}
+              <button type="submit" class="btn-danger-custom">🗑 Delete</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div style="padding:40px;text-align:center;color:#9ca3af;">
+    No products yet. <a href="{% url 'add_product' %}" style="color:#6366f1;">Add one now →</a>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Recent Orders Table -->
+<div class="glass-card" style="padding:0;overflow:hidden;">
+  <div style="padding:18px 22px;border-bottom:1px solid rgba(255,255,255,0.08);">
+    <span style="color:#fff;font-weight:600;font-size:1rem;">📋 Recent Orders</span>
+    <span style="color:#9ca3af;font-size:0.82rem;margin-left:8px;">(last 10)</span>
+  </div>
+  {% if orders %}
+  <table class="dark-table">
+    <thead>
+      <tr>
+        <th>Order #</th>
+        <th>Customer</th>
+        <th>Address</th>
+        <th>Total</th>
+        <th>Date</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for order in orders %}
+      <tr>
+        <td style="color:#a5b4fc;font-weight:600;">#{{ order.id }}</td>
+        <td style="color:#fff;">{{ order.user.username }}</td>
+        <td style="color:#9ca3af;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ order.address }}</td>
+        <td style="color:#6ee7b7;font-weight:700;">₹{{ order.total_amount }}</td>
+        <td style="color:#6b7280;font-size:0.85rem;">{{ order.created_at|date:"d M Y, H:i" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div style="padding:40px;text-align:center;color:#9ca3af;">
+    No orders placed yet.
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

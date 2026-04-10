@@ -1,0 +1,80 @@
+{% extends 'core/base.html' %}
+{% block content %}
+<div class="d-flex justify-content-center align-items-center" style="min-height:90vh;">
+  <div style="width:100%;max-width:820px;">
+
+    <!-- Page Header -->
+    <div class="text-center mb-5">
+      <img src="https://cdn-icons-png.flaticon.com/512/263/263115.png"
+           style="width:64px;border-radius:16px;margin-bottom:16px;" alt="Logo">
+      <h1 style="font-size:2rem;font-weight:800;color:#fff;margin-bottom:6px;">RetailBill</h1>
+      <p style="color:#9ca3af;font-size:0.95rem;">Choose how you want to sign in</p>
+    </div>
+
+    <!-- Two Login Panels -->
+    <div class="row g-4">
+
+      <!-- USER LOGIN -->
+      <div class="col-12 col-md-6">
+        <div class="glass-card" style="height:100%;">
+          <div class="text-center mb-4">
+            <div style="width:52px;height:52px;background:linear-gradient(135deg,#6366f1,#8b5cf6);border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px auto;font-size:1.5rem;">🛒</div>
+            <h3 style="color:#fff;font-size:1.2rem;font-weight:700;margin-bottom:4px;">User Login</h3>
+            <p style="color:#9ca3af;font-size:0.82rem;">Shop products & manage your orders</p>
+          </div>
+
+          <form method="POST" action="{% url 'login' %}">
+            {% csrf_token %}
+            <input type="hidden" name="login_type" value="user">
+            <div class="mb-3">
+              <label>Username</label>
+              <input name="uname" placeholder="Enter username" class="form-control-dark" required autocomplete="username">
+            </div>
+            <div class="mb-4">
+              <label>Password</label>
+              <input name="pass" type="password" placeholder="Enter password" class="form-control-dark" required autocomplete="current-password">
+            </div>
+            <button type="submit" class="btn-primary-custom">Sign In as User</button>
+          </form>
+
+          <div class="text-center mt-3" style="font-size:0.82rem;color:#9ca3af;">
+            New here?
+            <a href="{% url 'register' %}?type=user" style="color:#6366f1;text-decoration:none;font-weight:500;">Register User Account</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADMIN LOGIN -->
+      <div class="col-12 col-md-6">
+        <div class="glass-card" style="height:100%;border-color:rgba(245,158,11,0.25);">
+          <div class="text-center mb-4">
+            <div style="width:52px;height:52px;background:linear-gradient(135deg,#f59e0b,#d97706);border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px auto;font-size:1.5rem;">⚙️</div>
+            <h3 style="color:#fff;font-size:1.2rem;font-weight:700;margin-bottom:4px;">Admin Login</h3>
+            <p style="color:#9ca3af;font-size:0.82rem;">Manage products & view all orders</p>
+          </div>
+
+          <form method="POST" action="{% url 'login' %}">
+            {% csrf_token %}
+            <input type="hidden" name="login_type" value="admin">
+            <div class="mb-3">
+              <label>Admin Username</label>
+              <input name="uname" placeholder="Enter admin username" class="form-control-dark" required autocomplete="username">
+            </div>
+            <div class="mb-4">
+              <label>Password</label>
+              <input name="pass" type="password" placeholder="Enter password" class="form-control-dark" required autocomplete="current-password">
+            </div>
+            <button type="submit" class="btn-warning-custom" style="width:100%;padding:11px 20px;font-size:0.95rem;border-radius:10px;">Sign In as Admin</button>
+          </form>
+
+          <div class="text-center mt-3" style="font-size:0.82rem;color:#9ca3af;">
+            Need admin access?
+            <a href="{% url 'register' %}?type=admin" style="color:#f59e0b;text-decoration:none;font-weight:500;">Register Admin Account</a>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end row -->
+  </div>
+</div>
+{% endblock %}

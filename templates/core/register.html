@@ -1,0 +1,43 @@
+{% extends 'core/base.html' %}
+{% block content %}
+<div class="d-flex justify-content-center align-items-center" style="min-height:90vh;">
+  <div class="auth-box glass-card">
+    {% if reg_type == 'admin' %}
+    <div class="text-center mb-4">
+      <div style="width:52px;height:52px;background:linear-gradient(135deg,#f59e0b,#d97706);border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px auto;font-size:1.5rem;">⚙️</div>
+      <h2 style="font-size:1.3rem;font-weight:700;color:#fff;margin-bottom:4px;">Create Admin Account</h2>
+      <p style="color:#9ca3af;font-size:0.85rem;">Full access to manage products & orders</p>
+    </div>
+    {% else %}
+    <div class="text-center mb-4">
+      <div style="width:52px;height:52px;background:linear-gradient(135deg,#6366f1,#8b5cf6);border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px auto;font-size:1.5rem;">🛒</div>
+      <h2 style="font-size:1.3rem;font-weight:700;color:#fff;margin-bottom:4px;">Create User Account</h2>
+      <p style="color:#9ca3af;font-size:0.85rem;">Shop, add to cart, and place orders</p>
+    </div>
+    {% endif %}
+
+    <form method="POST" action="{% url 'register' %}">
+      {% csrf_token %}
+      <input type="hidden" name="reg_type" value="{{ reg_type }}">
+      <div class="mb-3">
+        <label>Username</label>
+        <input name="uname" placeholder="Choose a username" class="form-control-dark" required autofocus>
+      </div>
+      <div class="mb-4">
+        <label>Password</label>
+        <input name="pass" type="password" placeholder="Choose a strong password" class="form-control-dark" required>
+      </div>
+      {% if reg_type == 'admin' %}
+        <button type="submit" class="btn-warning-custom" style="width:100%;padding:11px 20px;font-size:0.95rem;border-radius:10px;margin-bottom:12px;">Create Admin Account</button>
+      {% else %}
+        <button type="submit" class="btn-primary-custom mb-3">Create User Account</button>
+      {% endif %}
+    </form>
+
+    <div class="text-center" style="font-size:0.85rem;color:#9ca3af;">
+      Already have an account?
+      <a href="{% url 'login' %}" style="color:{% if reg_type == 'admin' %}#f59e0b{% else %}#6366f1{% endif %};text-decoration:none;font-weight:500;"> Sign In</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

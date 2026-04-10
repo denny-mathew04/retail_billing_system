@@ -1,0 +1,30 @@
+{% extends 'core/base.html' %}
+{% block content %}
+
+<div class="glass-card" style="max-width:500px;margin:40px auto;">
+  <div class="section-title" style="margin-bottom:4px;">Edit Product</div>
+  <p style="color:#9ca3af;font-size:0.88rem;margin-bottom:24px;">Update product details</p>
+
+  <form method="POST" action="{% url 'edit_product' product.id %}">
+    {% csrf_token %}
+    <div class="mb-3">
+      <label>Product Name</label>
+      <input name="name" value="{{ product.name }}" class="form-control-dark" required>
+    </div>
+    <div class="mb-3">
+      <label>Description</label>
+      <textarea name="description" rows="3" class="form-control-dark" required>{{ product.description }}</textarea>
+    </div>
+    <div class="mb-4">
+      <label>Price (₹)</label>
+      <input name="price" type="number" step="0.01" min="0.01" value="{{ product.price }}"
+        class="form-control-dark" required>
+    </div>
+    <div style="display:flex;gap:10px;">
+      <button type="submit" class="btn-success-custom" style="flex:1;">Update Product</button>
+      <a href="{% url 'admin_dashboard' %}" class="btn-secondary-custom" style="flex:1;text-align:center;">Cancel</a>
+    </div>
+  </form>
+</div>
+
+{% endblock %}

@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Retail Billing System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background-color: paleturquoise;
+      background-image: url('https://t4.ftcdn.net/jpg/06/91/05/19/360_F_691051962_GFhQPOAXABmf7l706q89b2PFh6FnB1kI.jpg');
+      background-size: cover;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+    }
+    .form-box {
+      width: 100%;
+      max-width: 600px;
+      background: #ffffff;
+      padding: 40px 50px;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+      margin: auto;
+    }
+    .dashboard { padding: 20px 10px; }
+    .product-card {
+      border: 1px solid #dee2e6;
+      border-radius: 12px;
+      padding: 20px;
+      background: #ffffff;
+      transition: all 0.3s ease-in-out;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .product-card:hover {
+      box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+      transform: scale(1.01);
+    }
+    h3, h4 { color: #343a40; }
+    .btn { border-radius: 8px; }
+    .list-group-item { border-radius: 6px; }
+    .logo {
+      width: 80px;
+      height: auto;
+      margin-bottom: 15px;
+      display: block;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    @media print {
+      .btn, input, a { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const set = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+    const get = k => JSON.parse(localStorage.getItem(k) || '[]');
+    const state = { user: null, admin: null, cart: [], address: "" };
+
+    const defaultProducts = [
+      { id: 1, name: 'Notebook', price: 25, description: 'A5 size 200 pages' },
+      { id: 2, name: 'Pen', price: 10, description: 'Blue ink gel pen' },
+      { id: 3, name: 'Marker', price: 40, description: 'Permanent black marker' }
+    ];
+
+    function initializeProducts() {
+      let existingProducts = get('products');
+      const existingIds = existingProducts.map(p => p.id);
+      defaultProducts.forEach(p => {
+        if (!existingIds.includes(p.id)) {
+          existingProducts.push(p);
+        }
+      });
+      set('products', existingProducts);
+    }
+
+    initializeProducts();
+
+    function renderLogin(type = 'user') {
+      $('app').innerHTML = `
+        <div class="d-flex justify-content-center align-items-center min-vh-100 p-3">
+          <div class="form-box">
+            <img src="https://cdn-icons-png.flaticon.com/512/263/263115.png" class="logo" alt="Logo">
+            <h4 class="text-center">${type === 'user' ? 'User' : 'Admin'} Login</h4>
+            <input id="uname" placeholder="Username" class="form-control mb-3">
+            <input id="pass" type="password" placeholder="Password" class="form-control mb-3">
+            <button onclick="login('${type}')" class="btn btn-primary w-100 mb-3">Login</button>
+            <div class="text-center">
+              <a href="#" onclick="renderRegister('${type}')">Register</a><br>
+              ${type === 'user' ? '<a href="#" onclick="renderLogin(\'admin\')">Admin Login</a>' : '<a href="#" onclick="renderLogin(\'user\')">User Login</a>'}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderRegister(type = 'user') {
+      $('app').innerHTML = `
+        <div class="d-flex justify-content-center align-items-center min-vh-100 p-3">
+          <div class="form-box">
+            <img src="https://cdn-icons-png.flaticon.com/512/263/263115.png" class="logo" alt="Logo">
+            <h4 class="text-center">${type === 'user' ? 'User' : 'Admin'} Register</h4>
+            <input id="uname" placeholder="Username" class="form-control mb-3">
+            <input id="pass" type="password" placeholder="Password" class="form-control mb-3">
+            <button onclick="register('${type}')" class="btn btn-success w-100 mb-3">Register</button>
+            <div class="text-center">
+              <a href="#" onclick="renderLogin('${type}')">Back to Login</a>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function login(type) {
+      const uname = $('uname').value, pass = $('pass').value;
+      const users = get(type + 's');
+      const match = users.find(u => u.uname === uname && u.pass === pass);
+      if (!match) return alert('Invalid credentials');
+      state[type] = uname;
+      type === 'user' ? renderUserDashboard() : renderAdminDashboard();
+    }
+
+    function register(type) {
+      const uname = $('uname').value, pass = $('pass').value;
+      const users = get(type + 's');
+      if (users.some(u => u.uname === uname)) return alert('Username exists');
+      users.push({ uname, pass });
+      set(type + 's', users);
+      alert('Registered successfully');
+      renderLogin(type);
+    }
+
+    function renderUserDashboard() {
+      const products = get('products');
+      $('app').innerHTML = `
+        <div class="dashboard container">
+          <div class="d-flex justify-content-between mb-4">
+            <h3>Welcome, ${state.user}</h3>
+            <button class="btn btn-danger" onclick="renderLogin('user')">Logout</button>
+          </div>
+          <div class="row g-4">
+            ${products.map(p => `
+              <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                <div class="product-card h-100">
+                  <div>
+                    <h5>${p.name}</h5>
+                    <p>${p.description}</p>
+                    <p class="fw-bold">₹${p.price}</p>
+                  </div>
+                  <div>
+                    <input type="number" id="qty-${p.id}" class="form-control mb-2" placeholder="Quantity" min="1" value="1">
+                    <button class="btn btn-success w-100" onclick="addToCart(${p.id})">Add to Cart</button>
+                  </div>
+                </div>
+              </div>`).join('')}
+          </div>
+          <div class="mt-4 text-center">
+            <button class="btn btn-primary btn-lg" onclick="viewCart()">View Cart</button>
+          </div>
+        </div>`;
+    }
+
+    function addToCart(id) {
+      const qty = parseInt($('qty-' + id).value);
+      if (isNaN(qty) || qty <= 0) return alert('Invalid quantity');
+      const product = get('products').find(p => p.id === id);
+      if (product) {
+        state.cart.push({...product, qty});
+        alert(`${product.name} x ${qty} added to cart`);
+      }
+    }
+
+    function viewCart() {
+      const total = state.cart.reduce((sum, p) => sum + p.price * p.qty, 0);
+      $('app').innerHTML = `
+        <div class="dashboard container">
+          <h4>Your Cart</h4>
+          <ul class="list-group mb-4">
+            ${state.cart.map((item, index) => `
+              <li class="list-group-item d-flex justify-content-between align-items-center mb-3">
+                <div>
+                  <div><b>${item.name}</b></div>
+                  <div>Quantity: ${item.qty}</div>
+                  <div>Price: ₹${item.price * item.qty}</div>
+                </div>
+                <button class="btn btn-danger btn-sm" onclick="removeFromCart(${index})">Remove</button>
+              </li>`).join('')}
+          </ul>
+          <h5>Total: ₹${total}</h5>
+          <div class="mb-3">
+            <input id="address" class="form-control" placeholder="Delivery Address">
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-warning w-50" onclick="placeOrder()">Place Order</button>
+            <button class="btn btn-secondary w-50" onclick="renderUserDashboard()">Back</button>
+          </div>
+        </div>`;
+    }
+
+    function removeFromCart(index) {
+      state.cart.splice(index, 1);
+      viewCart();
+    }
+
+    function placeOrder() {
+      const address = $('address').value.trim();
+      if (!address) return alert('Please enter address');
+      state.address = address;
+      renderInvoice();
+    }
+
+    function renderInvoice() {
+      const total = state.cart.reduce((sum, p) => sum + p.price * p.qty, 0);
+      $('app').innerHTML = `
+        <div class="dashboard container">
+          <h4>Invoice</h4>
+          <ul class="list-group mb-3">
+            ${state.cart.map(item => `
+              <li class="list-group-item mb-3">
+                <b>${item.name}</b> x ${item.qty} - ₹${item.price * item.qty}
+              </li>`).join('')}
+          </ul>
+          <h5>Total: ₹${total}</h5>
+          <p><b>Address:</b> ${state.address}</p>
+          <button class="btn btn-secondary" onclick="renderUserDashboard()">Back</button>
+          <button class="btn btn-success" onclick="window.print()">Print Invoice</button>
+        </div>`;
+      state.cart = [];
+    }
+
+    function renderAdminDashboard() {
+      const products = get('products');
+      $('app').innerHTML = `
+        <div class="dashboard container">
+          <div class="d-flex justify-content-between mb-4">
+            <h3>Admin Dashboard</h3>
+            <button class="btn btn-danger" onclick="renderLogin('admin')">Logout</button>
+          </div>
+          <button class="btn btn-success mb-4" onclick="renderAddProduct()">Add Product</button>
+          <div class="row g-4">
+            ${products.map(p => `
+              <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                <div class="product-card h-100">
+                  <h5>${p.name}</h5>
+                  <p>${p.description}</p>
+                  <p class="fw-bold">₹${p.price}</p>
+                  <div class="d-flex justify-content-between">
+                    <button class="btn btn-warning btn-sm" onclick="renderEditProduct(${p.id})">Edit</button>
+                    <button class="btn btn-danger btn-sm" onclick="deleteProduct(${p.id})">Delete</button>
+                  </div>
+                </div>
+              </div>`).join('')}
+          </div>
+        </div>`;
+    }
+
+    function renderAddProduct() {
+      $('app').innerHTML = `
+        <div class="form-box my-5">
+          <h4>Add Product</h4>
+          <input id="pname" placeholder="Product Name" class="form-control mb-3">
+          <input id="pdesc" placeholder="Description" class="form-control mb-3">
+          <input id="pprice" type="number" placeholder="Price" class="form-control mb-3">
+          <button class="btn btn-success w-100 mb-3" onclick="addProduct()">Save</button>
+          <button class="btn btn-secondary w-100" onclick="renderAdminDashboard()">Cancel</button>
+        </div>`;
+    }
+
+    function addProduct() {
+      const name = $('pname').value, desc = $('pdesc').value, price = parseFloat($('pprice').value);
+      if (!name || !desc || isNaN(price) || price <= 0) return alert('Fill all fields');
+      let products = get('products');
+      const id = products.length ? Math.max(...products.map(p=>p.id)) + 1 : 1;
+      products.push({ id, name, price, description: desc });
+      set('products', products);
+      renderAdminDashboard();
+    }
+
+    function renderEditProduct(id) {
+      const p = get('products').find(p => p.id === id);
+      $('app').innerHTML = `
+        <div class="form-box my-5">
+          <h4>Edit Product</h4>
+          <input id="pname" value="${p.name}" class="form-control mb-3">
+          <input id="pdesc" value="${p.description}" class="form-control mb-3">
+          <input id="pprice" type="number" value="${p.price}" class="form-control mb-3">
+          <button class="btn btn-success w-100 mb-3" onclick="updateProduct(${p.id})">Update</button>
+          <button class="btn btn-secondary w-100" onclick="renderAdminDashboard()">Cancel</button>
+        </div>`;
+    }
+
+    function updateProduct(id) {
+      const name = $('pname').value, desc = $('pdesc').value, price = parseFloat($('pprice').value);
+      if (!name || !desc || isNaN(price) || price <= 0) return alert('Fill all fields');
+      let products = get('products').map(p => p.id === id ? {...p, name, price, description: desc} : p);
+      set('products', products);
+      renderAdminDashboard();
+    }
+
+    function deleteProduct(id) {
+      let products = get('products').filter(p => p.id !== id);
+      set('products', products);
+      renderAdminDashboard();
+    }
+
+    renderLogin();
+  </script>
+</body>
+</html>

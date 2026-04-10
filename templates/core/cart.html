@@ -1,0 +1,54 @@
+{% extends 'core/base.html' %}
+{% block content %}
+
+<div class="section-title">Your Cart</div>
+<p class="section-sub">Review your items before placing an order</p>
+
+{% if cart_items %}
+
+{% for item in cart_items %}
+<div class="cart-item">
+  <div>
+    <div style="font-weight:600;color:#fff;font-size:1rem;">{{ item.product.name }}</div>
+    <div style="color:#9ca3af;font-size:0.85rem;margin-top:4px;">Quantity: {{ item.qty }}</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:16px;">
+    <span style="color:#6ee7b7;font-weight:700;font-size:1.05rem;">₹{{ item.subtotal }}</span>
+    <form action="{% url 'remove_from_cart' item.product.id %}" method="POST">
+      {% csrf_token %}
+      <button type="submit" class="btn-danger-custom">Remove</button>
+    </form>
+  </div>
+</div>
+{% endfor %}
+
+<div class="glass-card mt-4" style="max-width:500px;">
+  <div style="display:flex;justify-content:space-between;margin-bottom:20px;">
+    <span style="color:#9ca3af;font-size:1rem;">Total Amount</span>
+    <span class="invoice-total">₹{{ total }}</span>
+  </div>
+
+  <form action="{% url 'checkout' %}" method="POST">
+    {% csrf_token %}
+    <div class="mb-3">
+      <label>Delivery Address</label>
+      <textarea name="address" rows="3" placeholder="Enter your full delivery address..."
+        class="form-control-dark" required></textarea>
+    </div>
+    <div style="display:flex;gap:10px;">
+      <button type="submit" class="btn-success-custom" style="flex:1;">Place Order</button>
+      <a href="{% url 'index' %}" class="btn-secondary-custom" style="flex:1;text-align:center;">Continue Shopping</a>
+    </div>
+  </form>
+</div>
+
+{% else %}
+<div class="glass-card text-center" style="max-width:400px;margin:60px auto;">
+  <div style="font-size:3rem;margin-bottom:16px;">🛒</div>
+  <h4 style="color:#fff;">Your cart is empty</h4>
+  <p style="color:#9ca3af;">Add some products to get started.</p>
+  <a href="{% url 'index' %}" class="btn-primary-custom" style="display:inline-block;margin-top:12px;width:auto;padding:10px 28px;">Browse Products</a>
+</div>
+{% endif %}
+
+{% endblock %}

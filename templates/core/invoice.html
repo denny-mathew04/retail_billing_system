@@ -1,0 +1,62 @@
+{% extends 'core/base.html' %}
+{% block content %}
+
+<div class="glass-card" style="max-width:620px;margin:0 auto;">
+  <!-- Header -->
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;flex-wrap:wrap;gap:12px;">
+    <div>
+      <div style="font-size:0.8rem;color:#6b7280;font-weight:600;text-transform:uppercase;letter-spacing:1px;">INVOICE</div>
+      <div style="font-size:1.6rem;font-weight:800;color:#fff;">#{{ order.id }}</div>
+    </div>
+    <div style="text-align:right;">
+      <div style="color:#9ca3af;font-size:0.85rem;">Date</div>
+      <div style="color:#fff;font-weight:500;">{{ order.created_at|date:"d M Y, H:i" }}</div>
+    </div>
+  </div>
+
+  <!-- Customer & Address -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:28px;padding-bottom:20px;border-bottom:1px solid rgba(255,255,255,0.08);">
+    <div>
+      <div style="color:#9ca3af;font-size:0.8rem;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Customer</div>
+      <div style="color:#fff;font-weight:600;">{{ order.user.username }}</div>
+    </div>
+    <div>
+      <div style="color:#9ca3af;font-size:0.8rem;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Delivery Address</div>
+      <div style="color:#fff;">{{ order.address }}</div>
+    </div>
+  </div>
+
+  <!-- Items -->
+  <div style="margin-bottom:24px;">
+    <div style="color:#9ca3af;font-size:0.8rem;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px;">Items Ordered</div>
+    {% for item in order.items.all %}
+    <div class="invoice-row">
+      <div>
+        <div style="color:#fff;font-weight:500;">{{ item.product_name }}</div>
+        <div style="color:#9ca3af;font-size:0.82rem;">Qty: {{ item.quantity }} × ₹{{ item.price }}</div>
+      </div>
+      <div style="color:#6ee7b7;font-weight:600;">₹{{ item.price|floatformat:2 }}</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Total -->
+  <div style="background:rgba(99,102,241,0.12);border:1px solid rgba(99,102,241,0.25);border-radius:12px;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;">
+    <span style="color:#fff;font-weight:600;font-size:1rem;">Total Amount</span>
+    <span class="invoice-total" style="font-size:1.4rem;">₹{{ order.total_amount }}</span>
+  </div>
+
+  <!-- Thank you -->
+  <div style="text-align:center;margin-bottom:24px;">
+    <div style="font-size:1.5rem;margin-bottom:6px;">🎉</div>
+    <p style="color:#9ca3af;font-size:0.88rem;">Thank you for your order, <strong style="color:#fff;">{{ order.user.username }}</strong>!</p>
+  </div>
+
+  <!-- Actions -->
+  <div style="display:flex;gap:10px;" class="no-print">
+    <button onclick="window.print()" class="btn-success-custom" style="flex:1;">🖨 Print Invoice</button>
+    <a href="{% url 'index' %}" class="btn-secondary-custom" style="flex:1;text-align:center;">Back to Shop</a>
+  </div>
+</div>
+
+{% endblock %}
